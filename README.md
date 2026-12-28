@@ -24,6 +24,15 @@ pip install numpy pyserial astropy
 (Tkinter is also needed. It usually comes with Python. On Ubuntu/WSL:
 `sudo apt install python3-tk`.)
 
+**Arduino libraries** (only needed to upload the firmware):
+
+- **`LiveOV7670Library`** (camera): comes with the original
+  [LiveOV7670](https://github.com/indrekluuk/LiveOV7670) download. Copy it from
+  `src/lib/` into your Arduino `libraries` folder.
+- **`RTClib`** by Adafruit (clock): install it from the Arduino IDE's Library Manager.
+- **`Adafruit BusIO`**: `RTClib` needs it. If the IDE offers to install it along
+  with `RTClib`, click **Install All**.
+
 **Hardware:** the SPICA Arduino plugged in by USB, running the
 `SPICAcam` firmware.
 
@@ -183,11 +192,7 @@ Arduino IDE; the other two files open with it:
 | `LiveOV7670.ino` | Starts it up (the Arduino IDE needs this file) |
 | `setup.h` | Tells it to use `SPICAcam.cpp` |
 
-It also needs two libraries in your Arduino `libraries` folder:
-
-- **`LiveOV7670Library`** (camera): comes with the original
-  [LiveOV7670](https://github.com/indrekluuk/LiveOV7670) download
-- **`RTClib`** (clock): install it from the Arduino IDE's Library Manager
+The Arduino libraries it needs are listed in [What you need](#what-you-need).
 
 ### How data flows
 
