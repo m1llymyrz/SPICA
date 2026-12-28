@@ -1,2 +1,8 @@
 *.fits
 __pycache__/
+
+# old photometer version of SPICA (kept on this computer only)
+ambient.py
+ambient.test.csv
+sorted_photometer_data.csv
+voltage_vs_log_current_final.png

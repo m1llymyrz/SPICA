@@ -174,6 +174,17 @@ Everything is in `spica_console.py`. The main pieces, top to bottom:
 | `SerialReader` | Runs in the background, reading from the Arduino and sending commands |
 | `SpicaConsole` | The window itself: buttons, pictures, graph |
 
+The Arduino sketch is in `firmware/LiveOV7670/`. Open `LiveOV7670.ino` in the
+Arduino IDE; the other two files open with it:
+
+| File | What it is |
+|---|---|
+| `SPICAcam.cpp` | **The SPICA code:** reads the camera and clock, and talks to the console. Based on LiveOV7670 by indrek. |
+| `LiveOV7670.ino` | Starts it up (the Arduino IDE needs this file) |
+| `setup.h` | Tells it to use `SPICAcam.cpp` |
+
+It also needs two libraries: `LiveOV7670Library` and `RTClib`.
+
 ### How data flows
 
 ```
@@ -190,11 +201,69 @@ Arduino ──USB──▶ SerialReader ──▶ PacketParser ──▶ picture
 
 - **Speed:** about 1 picture per second.
 - **Exposure in seconds** is worked out from the camera's clock speed
-  (0.98 ms per sensor row). It hasn't been checked against a real light
-  source yet.
+  (0.98 ms per sensor row). It hasn't been checked by measurement yet
+  (see [Calibrating the timing](#-calibrating-the-timing)).
 - **Settings are sent between pictures.** The Arduino can only listen
   right after it finishes sending a picture, so commands wait for that
   moment.
+
+---
+
+## ⏱️ Calibrating the timing
+
+SPICA has two kinds of timing, and they are separate:
+
+| | Sets | Comes from |
+|---|---|---|
+| **The clock** | *when* each picture was taken (`DATE-OBS`, `UNIXTIME`, `JD`) | the DS3231 clock |
+| **The exposure time** | *how long* it collected light (`EXPTIME`) | the camera's own speed |
+
+### 1. Set the clock (every observing night)
+
+1. Make sure your **computer's** clock is right. SPICA copies it. On
+   Windows: Settings → Time & language → Date & time → **Sync now**.
+2. Click **Connect** and wait for pictures.
+3. Click **Sync RTC to PC clock**.
+4. The log shows `Sent RTC sync S...`, then `SET_RTC:...`. The two numbers
+   should match, or be 1 apart.
+5. Compare the **UTC** line with the real UTC time.
+
+The clock only counts whole seconds, so expect it to be good to
+**about 1 second**. Everything is stored in **UTC**, so you don't have to
+think about time zones or daylight saving here.
+
+### 2. Check the exposure time
+
+The console works out exposure from the camera's speed:
+
+```
+exposure = rows × 0.98 ms        (T_ROW in spica_console.py)
+```
+
+This is calculated, **not measured yet**. Here is a way to test it with just
+the clock (not tried yet):
+
+1. Set **Exposure** to `10` and click **Apply**. The line underneath shows the
+   frame time (about 10 s).
+2. Capture about 20 frames.
+3. Find the average time between pictures: last `UNIXTIME` minus first,
+   divided by (number of pictures − 1).
+4. It should be close to a **whole number of frame times** (about 10 or 20 s),
+   because the Arduino sometimes skips a frame.
+
+If it isn't, `T_ROW` is off by that ratio. For example, 10.5 s instead of 10.0 s
+means multiplying `T_ROW` by 1.05.
+
+If you ever change the camera's clock setting (`CLKRC`) in the firmware, change
+`CLKRC_PRESCALER` in `spica_console.py` to match, or every exposure time will be
+wrong.
+
+### How exact is a picture's time?
+
+The Arduino reads the clock just **before** it waits for the next frame, so
+`DATE-OBS` is **not** the exact start or middle of the exposure. It can be off
+by up to about one frame time. That hardly matters for short exposures, but
+keep it in mind for long ones.
 
 ---
 
