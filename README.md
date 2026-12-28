@@ -179,11 +179,15 @@ Arduino IDE; the other two files open with it:
 
 | File | What it is |
 |---|---|
-| `SPICAcam.cpp` | **The SPICA code:** reads the camera and clock, and talks to the console. Based on LiveOV7670 by indrek. |
+| `SPICAcam.cpp` | **The SPICA code:** reads the camera and clock, and talks to the console. Modified from indrekluuk's LiveOV7670 (see [Credits](#credits)). |
 | `LiveOV7670.ino` | Starts it up (the Arduino IDE needs this file) |
 | `setup.h` | Tells it to use `SPICAcam.cpp` |
 
-It also needs two libraries: `LiveOV7670Library` and `RTClib`.
+It also needs two libraries in your Arduino `libraries` folder:
+
+- **`LiveOV7670Library`** (camera): comes with the original
+  [LiveOV7670](https://github.com/indrekluuk/LiveOV7670) download
+- **`RTClib`** (clock): install it from the Arduino IDE's Library Manager
 
 ### How data flows
 
@@ -315,3 +319,15 @@ it back in, the battery is the problem. Follow the steps below.
 > *charge* the battery. That's fine for a rechargeable `LIR2032`, but
 > it can drain or damage a regular `CR2032`. If a new `CR2032` stops
 > working quickly, this is a likely cause. Use an `LIR2032` instead.
+
+---
+
+## Credits
+
+The camera firmware is based on **LiveOV7670** by indrekluuk:
+<https://github.com/indrekluuk/LiveOV7670>
+
+`SPICAcam.cpp` is a modified version of that project's code, changed for SPICA:
+it adds the DS3231 clock, a time stamp for every picture, and commands from the
+console for exposure, gain and setting the clock. `LiveOV7670.ino` and `setup.h`
+also come from that project; `setup.h` is changed to use `SPICAcam.cpp`.
